@@ -87,7 +87,7 @@ function mins(){S.items.forEach(function(i){var v=i.p.filter(function(x){return 
 function pr(id,k,el){var i=find(id);if(S.view=="list")k=S.cur;i.p[k]=ps(el.value);if(S.view=="list")el.className="p"+(i.p[k]==null?" nop":"");else mins();save();T()}
 function sl(n){return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function ie(el){var s=el.getAttribute("src");if(/\.jpg$/.test(s))el.src=s.replace(/\.jpg$/,".svg");else el.style.display="none"}
-function th(i,c){return'<img class="'+c+'" alt="" src="fotos/'+sl(i.n)+'.jpg" onerror="ie(this)">'}
+function th(i,c){return'<img class="'+c+'" alt="" src="'+sl(i.n)+'.jpg" onerror="ie(this)">'}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function fl(id,k,el){find(id)[k]=el.value;save()}
 function wa(){var u=S.items.filter(function(i){return !i.ck}),L=u.length?u:S.items,t="🛒 *Lista de compras* ("+S.mk[S.cur]+")",last="",tot=0;L.forEach(function(i){if(i.c!=last){t+="\n\n*"+i.c+"*";last=i.c}var p=i.p[S.cur],d=[i.b,i.z].filter(Boolean).join(" ");t+="\n• "+i.q+"x "+i.n+(d?" ("+d+")":"")+(p!=null?" – "+f(p*i.q):"");if(p!=null)tot+=p*i.q});t+="\n\n💰 *Total estimado: "+f(tot)+"*";var url="https://wa.me/?text="+encodeURIComponent(t),w=window.open(url,"_blank");if(!w)location.href=url}
