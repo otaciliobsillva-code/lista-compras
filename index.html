@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lista de Compras</title>
+<title>Check Mercados</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b7a43">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="apple-mobile-web-app-title" content="Check Mercados">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -45,44 +45,49 @@ tfoot td{font-weight:700;font-size:15px}tfoot td.best{color:var(--ac)}
 .bar button{flex:1;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 4px;font-size:13px}.bar .wa{background:#25d366;color:#04210f;border-color:#25d366;font-weight:600}
 .bar .pr{background:var(--ac);color:#fff;border-color:var(--ac)}
 .mk{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}.mk .chip{flex:none;padding:7px 14px}
+[hidden]{display:none!important}.br{font-size:12px;font-weight:700;color:var(--ac);margin-bottom:6px}.menu{position:relative;margin-bottom:8px}
+#mb{width:100%;text-align:left;font-size:17px;font-weight:600;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px 12px}
+#md{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:20}
+#md button{display:block;width:100%;text-align:left;padding:14px;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font-size:16px}
+.sel{background:var(--ac2)}.sq{width:100%;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);padding:0 12px;font-size:16px}
 </style></head><body>
-<header>
+<header><div class="br">✔ Check Mercados</div><div class="menu"><button id="mb" onclick="tm()"></button><div id="md" hidden><button onclick="V('list')">🛒 Lista</button><button onclick="V('cmp')">⚖️ Comparar supermercados</button><button onclick="V('prod')">📦 Produtos</button></div></div>
 <div class="tots"><div><small>Total da lista</small><b id="tot">R$ 0,00</b></div><div><small>No carrinho</small><b id="cart">R$ 0,00</b></div></div>
 <div id="miss"></div>
-<div class="tabs"><button id="t0" onclick="V('list')">Lista</button><button id="t1" onclick="V('cmp')">Comparar mercados</button></div>
+
 </header>
 <main id="m"></main>
 <p class="hint" style="text-align:center">Ícones: Twemoji, © Twitter e colaboradores, licença CC-BY 4.0</p>
-<div class="bar"><button class="pr" onclick="add()">+ Item</button><button class="wa" onclick="wa()">WhatsApp</button><button onclick="unck()">Desmarcar</button><button onclick="clr()">Apagar preços</button></div>
+<div class="bar" id="bar"></div>
 <script>
 var RAW="Limpeza|Água sanitária|1|6.49\nLimpeza|Amaciante|1|21.90\nLimpeza|Desinfetante|2|7.89\nLimpeza|Detergente|3|1.89\nLimpeza|Esponja de aço|1|10\nLimpeza|Esponja para louças|1|\nLimpeza|Papel toalha|2|5.29\nLimpeza|Sabão para lava roupas|1|29.90\nLimpeza|Saco de lixo|1|14.98\nLimpeza|Papel alumínio|1|3.90\nLimpeza|Guardanapo de papel|1|6.50\nBebidas|Cerveja|1|29.25\nBebidas|Refrigerante|1|20.28\nBebidas|Água mineral|1|9.90\nFrios, leites e derivados|Iogurte|1|\nFrios, leites e derivados|Leite|1|\nFrios, leites e derivados|Leite em pó|1|15.90\nFrios, leites e derivados|Manteiga|1|\nFrios, leites e derivados|Margarina|1|\nFrios, leites e derivados|Mortadela|1|\nFrios, leites e derivados|Mussarela|1|\nFrios, leites e derivados|Requeijão|1|\nFrios, leites e derivados|Queijo ralado|1|6.49\nFrutas, ovos e verduras|Alho|1|\nFrutas, ovos e verduras|Batata inglesa|1|\nFrutas, ovos e verduras|Cebola|1|\nFrutas, ovos e verduras|Cenoura|1|\nFrutas, ovos e verduras|Ovos|1|\nFrutas, ovos e verduras|Pimentão|1|\nFrutas, ovos e verduras|Tomate|1|\nFrutas, ovos e verduras|Salsinha|1|\nFrutas, ovos e verduras|Melancia|1|\nHigiene|Enxaguante bucal|1|17.50\nHigiene|Escova de dentes|1|24.90\nHigiene|Lâminas de barbear|1|19.90\nHigiene|Papel higiênico|1|28.52\nHigiene|Pasta de dente|2|10.50\nHigiene|Sabonete|1|33.95\nHigiene|Sabonete líquido|1|40\nHigiene|Shampoo|1|25.90\nMercearia|Arroz|1|19.99\nMercearia|Café|1|21.90\nMercearia|Chocolate em pó|2|13.98\nMercearia|Creme de leite|2|3.19\nMercearia|Extrato de tomate|2|6.49\nMercearia|Farinha de milho|1|\nMercearia|Farinha de trigo|1|5.49\nMercearia|Ketchup|1|7.59\nMercearia|Macarrão|2|5.99\nMercearia|Maionese|1|11.98\nMercearia|Mostarda|1|8.29\nMercearia|Óleo de soja|3|7.29\nPadaria e sobremesas|Bolo|1|7.50\nPadaria e sobremesas|Tapioca|1|\nPadaria e sobremesas|Chocolate|1|30\nPadaria e sobremesas|Doces|2|6.49\nPadaria e sobremesas|Pão|1|\nPadaria e sobremesas|Salgadinhos|1|7.99";
 var K="listacompras1",S,uid=0;
-function fresh(){return{mk:["Mercado 1","Mercado 2","Mercado 3","Mercado 4"],cur:0,view:"list",items:RAW.split("\n").map(function(l){var a=l.split("|");return{id:uid++,c:a[0],n:a[1],q:+a[2],p:[a[3]===""?null:+a[3],null,null,null],b:"",z:"",ck:false}})}}
-function load(){try{var s=localStorage.getItem(K);if(s){S=JSON.parse(s);while(S.mk.length<4)S.mk.push("Mercado "+(S.mk.length+1));S.items.forEach(function(i){while(i.p.length<4)i.p.push(null);if(i.b==null)i.b="";if(i.z==null)i.z=""});uid=Math.max.apply(null,S.items.map(function(i){return i.id}))+1;return}}catch(e){}S=fresh()}
+function fresh(){return{mk:["Mercado 1","Mercado 2","Mercado 3","Mercado 4"],cur:0,view:"list",items:RAW.split("\n").map(function(l){var a=l.split("|");return{id:uid++,c:a[0],n:a[1],q:+a[2],p:[a[3]===""?null:+a[3],null,null,null],b:"",z:"",l:false,ck:false}})}}
+function load(){try{var s=localStorage.getItem(K);if(s){S=JSON.parse(s);while(S.mk.length<4)S.mk.push("Mercado "+(S.mk.length+1));S.items.forEach(function(i){while(i.p.length<4)i.p.push(null);if(i.b==null)i.b="";if(i.z==null)i.z="";if(i.l==null)i.l=!!i.ck});uid=Math.max.apply(null,S.items.map(function(i){return i.id}))+1;return}}catch(e){}S=fresh()}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function f(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function ps(v){v=String(v).replace(",",".").trim();var n=parseFloat(v);return isNaN(n)||v===""?null:n}
 function pv(p){return p==null?"":String(p).replace(".",",")}
 function find(id){return S.items.filter(function(i){return i.id==id})[0]}
-function T(){var t=0,c=0,m=0,mt=[0,0,0,0],mm=[0,0,0,0];
-S.items.forEach(function(i){var p=i.p[S.cur];if(p==null)m++;else{t+=p*i.q;if(i.ck)c+=p*i.q}
-for(var k=0;k<4;k++){if(i.p[k]==null)mm[k]++;else mt[k]+=i.p[k]*i.q}
-var e=$("s"+i.id);if(e)e.textContent=p==null?"—":f(p*i.q)});
-$("tot").textContent=f(t);$("cart").textContent=f(c);
-$("miss").textContent=m?m+" item(ns) sem preço em "+S.mk[S.cur]+" (não entram no total)":"";
-var mn0=Math.min.apply(null,mm),best=-1;for(var k=0;k<4;k++){if(mm[k]==mn0&&mt[k]>0&&(best<0||mt[k]<mt[best]))best=k}var sm=$("sum");if(sm){var fl=mm.filter(function(x){return x<S.items.length}).length;if(fl<2)sm.textContent="Preencha os preços em pelo menos 2 mercados para ver qual compensa mais.";else{var ideal=0;S.items.forEach(function(i){var v=i.p.filter(function(x){return x!=null});if(v.length)ideal+=Math.min.apply(null,v)*i.q});sm.innerHTML="🏆 <b>Melhor mercado: "+esc(S.mk[best])+"</b> ("+f(mt[best])+(mm[best]?", faltam "+mm[best]+" preços":"")+")<br>Comprando cada item onde está mais barato: <b>"+f(ideal)+"</b>"+(ideal<mt[best]-0.005?" (economia de "+f(mt[best]-ideal)+")":"")}}
+function T(){var L=S.items.filter(function(i){return i.l}),t=0,c=0,m=0,mt=[0,0,0,0],mm=[0,0,0,0];
+L.forEach(function(i){var p=i.p[S.cur];if(p==null)m++;else{t+=p*i.q;if(i.ck)c+=p*i.q}for(var k=0;k<4;k++){if(i.p[k]==null)mm[k]++;else mt[k]+=i.p[k]*i.q}var e=$("s"+i.id);if(e)e.textContent=p==null?"—":f(p*i.q)});
+$("tot").textContent=f(t);$("cart").textContent=f(c);$("miss").textContent=m?m+" item(ns) sem preço em "+S.mk[S.cur]+" (não entram no total)":"";
+var mn0=Math.min.apply(null,mm),best=-1;for(var k=0;k<4;k++){if(mm[k]==mn0&&mt[k]>0&&(best<0||mt[k]<mt[best]))best=k}
+var sm=$("sum");if(sm){var fl2=mm.filter(function(x){return x<L.length}).length;if(fl2<2||best<0)sm.textContent="Preencha os preços em pelo menos 2 mercados para ver qual compensa mais.";else{var ideal=0;L.forEach(function(i){var v=i.p.filter(function(x){return x!=null});if(v.length)ideal+=Math.min.apply(null,v)*i.q});sm.innerHTML="🏆 <b>Melhor mercado: "+esc(S.mk[best])+"</b> ("+f(mt[best])+(mm[best]?", faltam "+mm[best]+" preços":"")+")<br>Comprando cada item onde está mais barato: <b>"+f(ideal)+"</b>"+(ideal<mt[best]-0.005?" (economia de "+f(mt[best]-ideal)+")":"")}}
 for(k=0;k<4;k++){var e2=$("mt"+k);if(e2){e2.textContent=(k==best?"🏆 ":"")+f(mt[k]);e2.className=k==best?"best":"";$("mm"+k).textContent=mm[k]?mm[k]+" sem preço":"completo"}}}
 function V(v){S.view=v;save();R()}
-function R(){$("t0").className=S.view=="list"?"on":"";$("t1").className=S.view=="cmp"?"on":"";
+function R(){var v=S.view,L=S.items.filter(function(i){return i.l}),NM={list:"🛒 Lista",cmp:"⚖️ Comparar supermercados",prod:"📦 Produtos"};$("mb").textContent=NM[v]+"  ▾";$("md").hidden=true;
+var B=function(c,fn,t){return'<button class="'+c+'" onclick="'+fn+'">'+t+'</button>'};
+$("bar").innerHTML=v=="prod"?B("pr","add(0)","+ Cadastrar")+B("","sn()","Limpar seleção"):v=="list"?B("pr","add(1)","+ Item")+B("wa","wa()","WhatsApp")+B("","unck()","Desmarcar")+B("","clr()","Apagar preços"):B("wa","wa()","WhatsApp")+B("","clr()","Apagar preços");
 var h="";
-if(S.view=="list"){h+='<div class="mk">'+S.mk.map(function(n,k){return'<button class="chip '+(k==S.cur?"on":"")+'" onclick="S.cur='+k+';save();R()">'+n+'</button>'}).join("")+'</div>';
-var last="";S.items.forEach(function(i){if(i.c!=last){h+="<h2>"+i.c+"</h2>";last=i.c}
+if(S.view=="prod"){h+=PH()}else if(S.view=="list"){h+='<div class="mk">'+S.mk.map(function(n,k){return'<button class="chip '+(k==S.cur?"on":"")+'" onclick="S.cur='+k+';save();R()">'+n+'</button>'}).join("")+'</div>';
+var last="";if(!L.length)h+=EM();L.forEach(function(i){if(i.c!=last){h+="<h2>"+i.c+"</h2>";last=i.c}
 h+='<div class="it '+(i.ck?"done":"")+'"><div class="r1"><input type="checkbox" '+(i.ck?"checked":"")+' onchange="ck('+i.id+',this.checked)">'+th(i,"th")+'<span class="nm">'+i.n+'</span><span class="sub" id="s'+i.id+'"></span><button class="x" onclick="del('+i.id+')">×</button></div><div class="r2"><div class="q"><button onclick="qt('+i.id+',-1)">−</button><span id="q'+i.id+'">'+i.q+'</span><button onclick="qt('+i.id+',1)">+</button></div><div class="pi">R$ <input class="p '+(i.p[S.cur]==null?"nop":"")+'" inputmode="decimal" placeholder="preço" value="'+pv(i.p[S.cur])+'" oninput="pr('+i.id+',0,this)"></div></div><div class="r3"><input class="t" placeholder="marca" value="'+esc(i.b)+'" oninput="fl('+i.id+',\'b\',this)"><input class="t" placeholder="tamanho (ex: 5kg)" value="'+esc(i.z)+'" oninput="fl('+i.id+',\'z\',this)"></div></div>'})}
-else{h+='<div class="sumb" id="sum"></div><p class="hint">Digite o preço unitário em cada mercado. O mais barato fica em verde, com o nome do mercado embaixo do item. Toque no nome do mercado para renomear.</p><div style="overflow-x:auto"><table><thead><tr><th>Item</th>'+S.mk.map(function(n,k){return'<th onclick="ren('+k+')">'+n+'</th>'}).join("")+'</tr></thead><tbody>';
-S.items.forEach(function(i){h+='<tr><td>'+th(i,"th2")+i.n+(i.q>1?' <small>×'+i.q+'</small>':'')+(i.b||i.z?'<br><small style="color:var(--mu)">'+esc((i.b+" "+i.z).trim())+'</small>':'')+'<div class="bm" id="bm'+i.id+'"></div></td>'+[0,1,2,3].map(function(k){return'<td id="c'+i.id+'_'+k+'"><input class="p" inputmode="decimal" value="'+pv(i.p[k])+'" oninput="pr('+i.id+','+k+',this)"></td>'}).join("")+'</tr>'});
+else{h+=(L.length?"":EM())+'<div class="sumb" id="sum"></div><p class="hint">Digite o preço unitário em cada mercado. O mais barato fica em verde, com o nome do mercado embaixo do item. Toque no nome do mercado para renomear.</p><div style="overflow-x:auto"><table><thead><tr><th>Item</th>'+S.mk.map(function(n,k){return'<th onclick="ren('+k+')">'+n+'</th>'}).join("")+'</tr></thead><tbody>';
+L.forEach(function(i){h+='<tr><td>'+th(i,"th2")+i.n+(i.q>1?' <small>×'+i.q+'</small>':'')+(i.b||i.z?'<br><small style="color:var(--mu)">'+esc((i.b+" "+i.z).trim())+'</small>':'')+'<div class="bm" id="bm'+i.id+'"></div></td>'+[0,1,2,3].map(function(k){return'<td id="c'+i.id+'_'+k+'"><input class="p" inputmode="decimal" value="'+pv(i.p[k])+'" oninput="pr('+i.id+','+k+',this)"></td>'}).join("")+'</tr>'});
 h+='</tbody><tfoot><tr><td>Total</td>'+[0,1,2,3].map(function(k){return'<td><span id="mt'+k+'"></span><br><small id="mm'+k+'" style="font-weight:400;color:var(--mu)"></small></td>'}).join("")+'</tr></tfoot></table></div><p class="hint">Compare só totais com poucos itens sem preço, senão o mercado parece mais barato do que é.</p>'}
-$("m").innerHTML=h;if(S.view=="cmp")mins();T()}
+$("m").innerHTML=h;if(S.view=="prod")PL();if(S.view=="cmp")mins();T()}
 function mins(){S.items.forEach(function(i){var v=i.p.filter(function(x){return x!=null}),mn=v.length?Math.min.apply(null,v):null,win=[];i.p.forEach(function(p,k){var e=$("c"+i.id+"_"+k),m=p!=null&&p==mn&&v.length>1;if(e)e.className=m?"min":"";if(m)win.push(S.mk[k])});var b=$("bm"+i.id);if(b)b.textContent=win.length?"✔ "+win.join(" = "):""})}
 function pr(id,k,el){var i=find(id);if(S.view=="list")k=S.cur;i.p[k]=ps(el.value);if(S.view=="list")el.className="p"+(i.p[k]==null?" nop":"");else mins();save();T()}
 function sl(n){return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
@@ -90,7 +95,7 @@ function ie(el){var s=el.getAttribute("src");if(/\.jpg$/.test(s))el.src=s.replac
 function th(i,c){return'<img class="'+c+'" alt="" src="'+sl(i.n)+'.jpg" onerror="ie(this)">'}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function fl(id,k,el){find(id)[k]=el.value;save()}
-function wa(){var u=S.items.filter(function(i){return !i.ck}),L=u.length?u:S.items,t="🛒 *Lista de compras* ("+S.mk[S.cur]+")",last="",tot=0;L.forEach(function(i){if(i.c!=last){t+="\n\n*"+i.c+"*";last=i.c}var p=i.p[S.cur],d=[i.b,i.z].filter(Boolean).join(" ");t+="\n• "+i.q+"x "+i.n+(d?" ("+d+")":"")+(p!=null?" – "+f(p*i.q):"");if(p!=null)tot+=p*i.q});t+="\n\n💰 *Total estimado: "+f(tot)+"*";var url="https://wa.me/?text="+encodeURIComponent(t),w=window.open(url,"_blank");if(!w)location.href=url}
+function wa(){var LL=S.items.filter(function(i){return i.l});if(!LL.length){alert("Sua lista está vazia.");return}var u=LL.filter(function(i){return !i.ck}),L=u.length?u:LL,t="🛒 *Check Mercados* ("+S.mk[S.cur]+")",last="",tot=0;L.forEach(function(i){if(i.c!=last){t+="\n\n*"+i.c+"*";last=i.c}var p=i.p[S.cur],d=[i.b,i.z].filter(Boolean).join(" ");t+="\n• "+i.q+"x "+i.n+(d?" ("+d+")":"")+(p!=null?" – "+f(p*i.q):"");if(p!=null)tot+=p*i.q});t+="\n\n💰 *Total estimado: "+f(tot)+"*";var url="https://wa.me/?text="+encodeURIComponent(t),w=window.open(url,"_blank");if(!w)location.href=url}
 function qt(id,d){var i=find(id);i.q=Math.max(1,i.q+d);$("q"+id).textContent=i.q;save();T()}
 function ck(id,v){find(id).ck=v;save();R()}
 function del(id){if(confirm("Remover este item?")){S.items=S.items.filter(function(i){return i.id!=id});save();R()}}
@@ -99,13 +104,24 @@ function cat(n){var cs=[];S.items.forEach(function(i){if(cs.indexOf(i.c)<0)cs.pu
 for(var k in KW){KW[k].split("|").forEach(function(w){if(l.indexOf(w)>=0)g=k})}
 S.items.forEach(function(i){if(i.n.toLowerCase()==l)g=i.c});
 var r=prompt("Categoria sugerida. Toque OK para confirmar ou digite outra.\nExistentes: "+cs.join(", "),g);r=(r||g).trim();cs.forEach(function(c){if(c.toLowerCase()==r.toLowerCase())r=c});return r}
-function add(){var n=prompt("Nome do item:");if(!n)return;var c=cat(n);
-var idx=-1;S.items.forEach(function(i,x){if(i.c==c)idx=x});var it={id:uid++,c:c,n:n,q:1,p:[null,null,null],ck:false};
-if(idx<0)S.items.push(it);else S.items.splice(idx+1,0,it);save();R()}
+function add(inl){var n=prompt(inl?"Nome do item:":"Nome do produto:");if(!n)return;n=n.trim();var ex=S.items.filter(function(i){return i.n.toLowerCase()==n.toLowerCase()})[0];if(ex){if(inl){ex.l=true;save();R()}else alert("Esse produto já está cadastrado.");return}
+var c=cat(n),b="",z="";if(!inl){b=prompt("Marca (opcional):","")||"";z=prompt("Tamanho (opcional, ex: 5kg):","")||""}
+var idx=-1;S.items.forEach(function(i,x){if(i.c==c)idx=x});var it={id:uid++,c:c,n:n,q:1,p:[null,null,null,null],b:b,z:z,l:!!inl,ck:false};if(idx<0)S.items.push(it);else S.items.splice(idx+1,0,it);save();R()}
 function ren(k){var n=prompt("Nome do mercado:",S.mk[k]);if(n){S.mk[k]=n;save();R()}}
 function unck(){S.items.forEach(function(i){i.ck=false});save();R()}
 function clr(){var r=prompt("Apagar os preços de qual mercado?\n1 = "+S.mk[0]+"\n2 = "+S.mk[1]+"\n3 = "+S.mk[2]+"\n4 = "+S.mk[3]+"\nT = todos\n\nOs itens são mantidos.",String(S.cur+1));if(r==null)return;r=r.trim().toLowerCase();var ks;if(r=="t")ks=[0,1,2,3];else if(/^[1-4]$/.test(r))ks=[+r-1];else{alert("Digite 1, 2, 3, 4 ou T.");return}if(!confirm("Apagar os preços de "+(ks.length>1?"todos os mercados":S.mk[ks[0]])+"? Isso não pode ser desfeito."))return;S.items.forEach(function(i){ks.forEach(function(k){i.p[k]=null})});save();R()}
 function rst(){if(confirm("Restaurar a lista original? Preços e itens digitados serão perdidos.")){S=fresh();save();R()}}
+var Q="";
+function tm(){$("md").hidden=!$("md").hidden}
+document.addEventListener("click",function(e){if(!e.target.closest(".menu"))$("md").hidden=true});
+function EM(){return'<div class="sumb">Sua lista está vazia. Abra o menu ☰ no topo, vá em <b>Produtos</b> e marque o que vai comprar.</div>'}
+function PH(){return'<input id="sq" class="sq" placeholder="🔍 Buscar produto" value="'+esc(Q)+'" oninput="Q=this.value;PL()"><div class="hint" id="pc"></div><div id="pl"></div>'}
+function PL(){var q=Q.toLowerCase().trim(),h="",last="";S.items.filter(function(i){return !q||i.n.toLowerCase().indexOf(q)>=0||i.c.toLowerCase().indexOf(q)>=0}).forEach(function(i){if(i.c!=last){h+="<h2>"+esc(i.c)+"</h2>";last=i.c}
+h+='<div class="it '+(i.l?"sel":"")+'"><div class="r1"><input type="checkbox" '+(i.l?"checked":"")+' onchange="tg('+i.id+',this.checked)">'+th(i,"th")+'<span class="nm">'+esc(i.n)+(i.b||i.z?'<br><small style="color:var(--mu);font-weight:400">'+esc((i.b+" "+i.z).trim())+'</small>':'')+'</span><button class="x" onclick="ed('+i.id+')">✎</button><button class="x" onclick="del('+i.id+')">×</button></div></div>'});
+$("pl").innerHTML=h||'<div class="hint">Nenhum produto encontrado.</div>';$("pc").textContent=S.items.filter(function(i){return i.l}).length+" produto(s) na lista de compras. Marque o quadradinho para incluir na lista."}
+function tg(id,v){var i=find(id);i.l=v;if(!v)i.ck=false;save();T();PL();$("pc").scrollIntoView&&0}
+function ed(id){var i=find(id),n=prompt("Nome:",i.n);if(!n)return;i.n=n;var b=prompt("Marca:",i.b);if(b!=null)i.b=b;var z=prompt("Tamanho:",i.z);if(z!=null)i.z=z;save();R()}
+function sn(){if(confirm("Tirar todos os produtos da lista de compras? Eles continuam cadastrados.")){S.items.forEach(function(i){i.l=false;i.ck=false});save();R()}}
 load();R();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script></body></html>

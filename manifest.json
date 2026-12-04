@@ -1,6 +1,6 @@
 {
-  "name": "Lista de Compras",
-  "short_name": "Compras",
+  "name": "Check Mercados",
+  "short_name": "Check Mercados",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
